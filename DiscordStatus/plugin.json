@@ -2,10 +2,10 @@
   "InternalName": "DiscordStatus",
   "Name": "Discord Status",
   "Author": "Izik",
-  "Version": "1.1.0",
+  "Version": "1.1.1",
   "Description": "Shows your character and place as your Discord status. Square on the Status screen opens the options.",
   "Assembly": "DiscordStatus.dll",
   "Tags": ["discord", "status"],
   "ApiLevel": 18,
-  "Changelog": "1.1.0: first public version. Share everywhere, only in areas or only in root towns. Press square on the Status screen for the options."
+  "Changelog": "1.1.1: a place you don't share reads \"Area Hidden\".\n1.1.0: first public version. Share everywhere, only in areas or only in root towns. Press square on the Status screen for the options."
 }

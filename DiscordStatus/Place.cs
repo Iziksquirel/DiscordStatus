@@ -84,6 +84,11 @@ public sealed record Place(PlaceKind Kind, int Server, string AreaName, string P
         var kind = Kind switch { PlaceKind.Area => "Area", PlaceKind.Dungeon => "Dungeon", PlaceKind.Town => "Root Town", _ => "" };
         if (kind == "") return "";
         var text = !showArea || AreaName == "" ? kind : Kind == PlaceKind.Dungeon ? AreaName + " (Dungeon)" : AreaName;
-        return Server is >= 1 and <= 5 ? $"{Symbols[Server - 1]}: {text}" : text;
+        return WithServer(text);
     }
+
+    /// <summary>"Δ: Area Hidden"</summary>
+    public string Hidden() => WithServer("Area Hidden");
+
+    private string WithServer(string text) => Server is >= 1 and <= 5 ? $"{Symbols[Server - 1]}: {text}" : text;
 }

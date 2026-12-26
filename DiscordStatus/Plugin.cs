@@ -123,9 +123,7 @@ public sealed class Plugin : IChaosPlugin
         else
         {
             if (_config.ShowCharacter && _place.Character() != "") Ui.TextWrapped(_place.Character());
-            var where = _config.Options.Where(_place);
-            if (where != "") Ui.TextWrapped(where);
-            else Ui.TextColored(Colors.Dim, "(your place isn't shared here)");
+            Ui.TextWrapped(_config.Options.Where(_place));
         }
     }
 

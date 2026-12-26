@@ -14,7 +14,7 @@ The second line is the server's symbol and `Area`, `Dungeon` or `Root Town`. Tur
 
 Press square on the game's Status screen: the box at the bottom shows what you share. Up and down pick a line, circle or left and right change it, and square or cross closes it. The same options are in the plugin's settings.
 
-- **Show where I am**: everywhere (default), only in areas and dungeons, or only in root towns. Elsewhere the status leaves the place out.
+- **Show where I am**: everywhere (default), only in areas and dungeons, or only in root towns. Elsewhere the status says `Δ: Area Hidden`.
 - **Show my name, level and class**: on by default.
 - **Show the area's name**: off by default. When on, the status says `Δ: Cursed Imprisoned Altar` or `Δ: Mac Anu`.
 - **Own Discord app ID (optional)**: use a Discord app of your own, for example for another name after "Playing".
