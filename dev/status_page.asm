@@ -202,6 +202,7 @@ options: push rbp
         xorps xmm0, xmm0
         movups [rsp+V+0x10], xmm0
         movups [rsp+V+0x20], xmm0
+        movups [rsp+V+0x30], xmm0
         movups [rsp+V+0x50], xmm0
         movups [rsp+V+0x60], xmm0
         movups [rsp+V+0x68], xmm0

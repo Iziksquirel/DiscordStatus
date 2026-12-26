@@ -56,7 +56,7 @@ class G:
         elif a==0x1407F4C70:                                                       # draw a window
             p,c=s.reg('RCX'),s.reg('RDX'); e=[]
             for i in range(c):
-                x=bytearray(u.mem_read(p+0x78*i,0x78)); cap,q,l=struct.unpack('<3Q',x[:24]); x[8:16]=bytes(8); x=re.sub(rb'.[\xf8-\xff]\x07P',b'????',bytes(x),flags=re.S)   # the game copies unused stack bytes along
+                x=bytearray(u.mem_read(p+0x78*i,0x78)); cap,q,l=struct.unpack('<3Q',x[:24]); x[8:16]=bytes(8); x[0x5B]=x[0x61]=0; x=re.sub(rb'.[\xf8-\xff]\x07P',b'????',bytes(x),flags=re.S)   # the game copies unused stack bytes along
                 e.append((bytes(x),l,bytes(u.mem_read(q,min(l*4,2000))) if cap not in(0,2**64-1) and s.cmp else None))
             s.log.append(('window',s.reg('R8'),s.reg('R9'),f32(s.arg(4)),bytes(u.mem_read(s.arg(5),24)),s.arg(6)&0xffff,e)); s.ret()
     cmp=False
@@ -64,6 +64,7 @@ class G:
         keep={x:0x1111111100+i for i,x in enumerate(('RBX','RSI','RDI','R12','R13','R14','R15','RBP'))}
         for x,v in {**keep,**r}.items(): s.reg(x,v)
         s.u.reg_write(R['XMM6'],77)
+        s.u.mem_write(STK+0x70000,b'\xcd'*0x10000)                                   # what earlier calls left on the stack
         s.reg('RSP',STK+0x80000-8); s.u.mem_write(STK+0x80000-8,struct.pack('<Q',0x140000300)); s.stop={0x140000300}; s.at=None; s.log=[]
         s.u.emu_start(f,0,count=3000000); assert s.at==0x140000300,hex(s.reg('RIP'))
         for x,v in keep.items(): assert s.reg(x)==v,x
