@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using AddOnsMenuEntry;
 using ChaosGate;
 
 namespace DiscordStatus;
@@ -38,6 +39,7 @@ public sealed class Plugin : IChaosPlugin
     private DiscordLink? _link;
     private readonly StatusPage _page = new();
     private bool _pageTried;
+    private AddOnsEntry? _entry;
     private Scene _field = null!, _town = null!;
     private Place? _place;
     private double _placeAt = -1, _nextRead, _saveDue = -1;
@@ -54,11 +56,23 @@ public sealed class Plugin : IChaosPlugin
         _town = new Scene(context, "discordstatus-town", TownSignature);
         using (var game = Process.GetCurrentProcess()) _startedAt = new DateTimeOffset(game.StartTime).ToUnixTimeSeconds();
         _link = new DiscordLink(context.Log.Info);
+        _entry = new AddOnsEntry("DiscordStatus", "Discord Status", () =>
+        [
+            $"Show where I am\t{ShareNames[(int)_config.Options.Share]}",
+            $"Show the area's name\t{AddOnsEntry.OnOff(_config.ShowArea)}",
+            $"Show name, level and class\t{AddOnsEntry.OnOff(_config.ShowCharacter)}",
+        ], (row, step) => Set(() =>
+        {
+            if (row == 0) _config.Share = (Share)(((int)_config.Options.Share + step + ShareNames.Length) % ShareNames.Length);
+            else if (row == 1) _config.ShowArea = !_config.ShowArea;
+            else if (row == 2) _config.ShowCharacter = !_config.ShowCharacter;
+        }));
         context.Update += OnUpdate;
     }
 
     public void Dispose()
     {
+        _entry?.Dispose();
         _ctx.Update -= OnUpdate;
         _link?.Dispose();
         _field.Dispose();

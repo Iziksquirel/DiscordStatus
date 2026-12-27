@@ -12,7 +12,7 @@ The second line is the server's symbol and `Area`, `Dungeon` or `Root Town`. Tur
 
 ## Settings
 
-Press square on the game's Status screen: the box at the bottom shows what you share. Up and down pick a line, circle or left and right change it, and square or cross closes it. The same options are in the plugin's settings.
+Press square on the game's Status screen: the box at the bottom shows what you share. Up and down pick a line, circle or left and right change it, and square or cross closes it. The same options are in the plugin's settings, and in the game under **AddOns** with [AddOns Menu](https://github.com/Iziksquirel/AddOnsMenu).
 
 - **Show where I am**: everywhere (default), only in areas and dungeons, or only in root towns. Elsewhere the status says `Δ: Area Hidden`.
 - **Show my name, level and class**: on by default.
