@@ -135,4 +135,12 @@ g=G(); g.u.mem_write(NOTES,b'\1'); g.b(0x5384,3); eq(g.input(CIR),(CIR,CIR,[]));
 g=G(); g.b(0x5384,7); eq(g.draw(7),G(False).draw(7)); eq(g.notes()[5],0)
 g=G(); g.u.mem_write(NOTES,b'\1\0\0\0\1\1'); g.b(0x5384,3); g2=G(False); g2.b(0x5384,3); eq(g.draw(6),g2.draw(6))   # a shop asks for the same box
 g=G(); g.u.mem_write(NOTES,b'\1'); g.fail=True; eq([x[0] for x in g.draw()],['text']*4)                             # out of memory: no window, no crash
+# Custom HUD's look: the open box is left to the plugin, which gets what it needs; closed, the game goes on as without the plugin
+def view(g): return struct.unpack('<iIII',g.u.mem_read(NOTES+12,16))
+for like,open_ in itertools.product((0,1),(0,1)):
+    g=G(); g.u.mem_write(NOTES,bytes([open_,0,0,0,0,0,0,0,like])); g.d(0x5198,0x3fa00000); g.b(0x5379,1); L=g.draw(); eq(view(g),(1,0x3fa00000,1,0x5A))
+    if open_: eq(L==[],like==1)
+    else: eq([x[0] for x in L],['text']*4+['window'])
+for f,v in ((0x5358,1),(0x5384,3)):
+    g=G(); g.b(f,v); g.draw(); eq(view(g)[0],0)
 print('checks passed:',cases)

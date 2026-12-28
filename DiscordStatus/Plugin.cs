@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using AddOnsMenuEntry;
 using ChaosGate;
+using Hud = HudLook.Look;
 
 namespace DiscordStatus;
 
@@ -81,6 +82,40 @@ public sealed class Plugin : IChaosPlugin
         if (_saveDue >= 0) Save();
     }
 
+    /// <summary>The options box and its hint in Custom HUD's look, only while Custom HUD draws the Status screen. Without it the game draws both.</summary>
+    public void Draw()
+    {
+        if (!_page.Added || !Hud.Shared || _page.Own(_ctx.Game.Time) is not { } own) return;
+        if (Hud.Begin("discordstatus-options", own.Wide, own.Scale, _ctx.Game.Time))
+        {
+            Hud.Over = true;                                         // Custom HUD's page fills the screen
+            if (!own.Open) Hud.Label(Hud.At(4, 86) - new System.Numerics.Vector2(0, 22 * Hud.S), "Square: Discord sharing", own.Alpha);
+            else Hud.Page("Discord Status", 160, 4, Lines(own.Row), true);
+            Hud.Over = false;
+        }
+        Hud.End();
+    }
+
+    private List<(float X, float Y, uint Color, string Text)> Lines(int row)
+    {
+        var o = _page.Options;
+        (string Name, string Value)[] rows =
+        [
+            ("Show where I am", ShareNames[(int)o.Share]),
+            ("Show the area's name", AddOnsEntry.OnOff(o.ShowArea)),
+            ("Show name, level and class", AddOnsEntry.OnOff(o.ShowCharacter)),
+        ];
+        var lines = new List<(float, float, uint, string)>();
+        for (var i = 0; i < rows.Length; i++)
+        {
+            var (y, color) = (184 + 20 * i, i == row ? 0x20A0A0u : 0x808080u);
+            if (i == row) lines.Add((53, y, color, ">"));
+            lines.Add((67, y, color, rows[i].Name));
+            lines.Add((270, y, color, rows[i].Value));
+        }
+        return lines;
+    }
+
     private void OnUpdate()
     {
         var now = _ctx.Game.Time;
@@ -90,6 +125,7 @@ public sealed class Plugin : IChaosPlugin
             _pageTried = true;
             _ctx.Log.Info("status screen page: " + _page.Add(_ctx.Memory, _config.Options));
         }
+        if (_page.Added) _page.Match(Hud.Shared);
         if (_page.Added && _page.Options is var chosen && chosen != _config.Options) Set(() => _config.Options = chosen);
         // The scene object is only safe to read right after the game used it, so the watches are looked at every frame.
         _field.Poll(now);

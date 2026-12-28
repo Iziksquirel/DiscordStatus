@@ -8,6 +8,12 @@ bits 64
 default rel
 PAGE    equ 0x5384                      ; 6 = Status
 OPENING equ 0x51BA                      ; 2 = the menu is open, neither opening nor closing
+SCALE   equ 0x5198                      ; the menu scale and the screen's shape
+WIDE    equ 0x5379
+ALPHA   equ 0x4FE4                      ; how visible the menu is
+N_LIKE  equ 8                           ; 1 = the plugin draws the box itself, in Custom HUD's look
+N_DRAWN equ 12                          ; goes up with every frame that the Status screen is open, without details
+N_VIEW  equ 16                          ; menu scale, shape and alpha
 DETAILS equ 0x5358                      ; an item's details are open
 
         dd input, panel, hint, table - $$       ; offsets for the plugin
@@ -93,11 +99,21 @@ panel:  mov rax, [notes]
         mov byte [rax+5], 1
         cmp byte [rcx+DETAILS], 0
         jne .shut
+        mov r10d, [rcx+SCALE]
+        mov [rax+N_VIEW], r10d
+        movzx r10d, byte [rcx+WIDE]
+        mov [rax+N_VIEW+4], r10d
+        mov r10d, [rcx+ALPHA]
+        mov [rax+N_VIEW+8], r10d
+        inc dword [rax+N_DRAWN]
         cmp byte [rax], 0
         je .game
+        cmp dword [rax+N_LIKE], 0
+        jne .mine
         mov word [rcx+0x2C50], 7        ; as the game does with every text in this box
         mov dword [rcx+0x2C4C], 0
         jmp options
+.mine:  ret
 .shut:  mov byte [rax], 0
 .game:  push rbp
         push r15

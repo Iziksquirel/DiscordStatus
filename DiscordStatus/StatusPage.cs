@@ -13,6 +13,8 @@ internal sealed unsafe class StatusPage : IDisposable
 {
     private const string TextSignature = "55 56 57 53 48 81 EC D8 00 00 00 48 8D AC 24 80 00 00 00 0F 29 75 40 48 C7 45 38 FE FF FF FF 0F 28 F3 44 89 C3 48 89 D6 48 89 CF 41 B8 00 20 00 00";
     private const long Text = 0x140703D60;           // where that is in 0.1.825a; the other addresses below are too
+    // The game's table of menu pages. For a page that Custom HUD draws, it points the row to the end of the function instead.
+    private const long MenuTable = 0x143573768, End = 0x1406BF800;
     private const string NotesKey = "ChaosGate.DiscordStatus.Page";
 
     // The table at the end of the blocks: 0 = the notes, else a game address
@@ -26,7 +28,11 @@ internal sealed unsafe class StatusPage : IDisposable
     private static readonly (int Block, long At)[] Places = [(1, 0x1406B6420), (0, 0x1406A702A), (2, 0x140692B00)];
 
     private readonly List<CodePatch> _patches = new();
+    private const int Like = 8, Drawn = 12, Scale = 16, Wide = 20, Alpha = 24;
     private byte* _notes;
+    private int* _row;
+    private int _drawn;
+    private double _drawnAt = -1;
 
     public bool Added => _patches.Count == Places.Length;
 
@@ -50,6 +56,9 @@ internal sealed unsafe class StatusPage : IDisposable
         }
         _notes = (byte*)notes;
         _notes[0] = 0;
+        Set(Like, 0);
+        _drawn = Get(Drawn);
+        _row = (int*)Real(MenuTable + 4 * 4);
         Options = options;
 
         var blocks = (byte[])StatusPageCode.Code.Clone();
@@ -72,6 +81,21 @@ internal sealed unsafe class StatusPage : IDisposable
             _patches.Add(patch);
         }
         return "added";
+    }
+
+    private int Get(int note) => Volatile.Read(ref *(int*)(_notes + note));
+    private void Set(int note, int value) => Volatile.Write(ref *(int*)(_notes + note), value);
+
+    /// <summary>Where Custom HUD draws the Status screen, the box is left to the plugin.</summary>
+    public void Match(bool shared) => Set(Like, shared && *_row == (int)(End - MenuTable) ? 1 : 0);
+
+    /// <summary>The Status screen is there in Custom HUD's look: if the options are open, their line, how visible the menu is, its scale, and if the screen is wide.</summary>
+    public (bool Open, int Row, float Alpha, float Scale, bool Wide)? Own(double now)
+    {
+        var drawn = Get(Drawn);
+        if (drawn != _drawn) (_drawn, _drawnAt) = (drawn, now);
+        if (Get(Like) == 0 || _drawnAt < 0 || now - _drawnAt > 0.1) return null;
+        return (_notes[0] != 0, _notes[1], Math.Clamp(Get(Alpha), 0, 0x80) / 128f, BitConverter.Int32BitsToSingle(Get(Scale)), Get(Wide) != 0);
     }
 
     /// <summary>The options as the page shows them. Only valid after <see cref="Add"/>.</summary>
