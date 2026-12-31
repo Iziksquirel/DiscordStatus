@@ -16,15 +16,15 @@ def f32(x): return struct.unpack('<f',struct.pack('<I',x&0xffffffff))[0]
 class G:
     def __init__(s,patched=True):
         u=s.u=Uc(UC_ARCH_X86,UC_MODE_64); s.heap=HEAP; s.live={}; s.sounds=[]; s.stop=set(); s.log=[]; s.fail=False
-        u.mem_map(0x140000000,0x4000000)
-        for v,r,n in ((0x1000,0x400,0x1520a00),(0x1522000,0x1520e00,0x2778800),(0x3c9b000,0x3c99600,0x53400)): u.mem_write(0x140000000+v,d[r:r+n])
+        u.mem_map(0x140000000,0x4200000)
+        for v,r,n in ((0x1000,0x400,0x1544000),(0x1545000,0x1544400,0x2b3ce00),(0x4082000,0x4081200,0x53400)): u.mem_write(0x140000000+v,d[r:r+n])
         for a in (NOTES,CAVE,HEAP,MENU,STK,OUT): u.mem_map(a,0x100000)
         if patched:
             u.mem_write(CAVE,bytes(blob))
             for b,a in P:
                 assert a//8==(a+4)//8
                 u.mem_write(a,b'\xe9'+struct.pack('<i',CAVE+off[b]-(a+5)))
-        u.mem_write(0x141522958,struct.pack('<QQ',0x140000100,0x140000200))      # GetProcessHeap, HeapFree
+        u.mem_write(0x141545990,struct.pack('<QQ',0x140000100,0x140000200))      # GetProcessHeap, HeapFree
         s.b(0x5384,6); s.w(0x51BA,2); s.d(0x34F8,0xffffffff); s.d(0x4FE4,0x5A); s.w(0x51E4,0); s.w(0x51E6,2)
         u.hook_add(UC_HOOK_CODE,s.hook)
     def b(s,o,v): s.u.mem_write(MENU+o,bytes([v]))
@@ -44,16 +44,16 @@ class G:
     def arg(s,i): return s.q(s.reg('RSP')+8+8*i)
     def hook(s,u,a,n,_):
         if a in s.stop: s.at=a; u.emu_stop()
-        elif a==0x140C0EBC0:
+        elif a==0x140C30D30:
             if s.fail: s.ret(0)
             else: s.ret(s.alloc(s.reg('R8')))
         elif a==0x140000100: s.ret(1)
         elif a==0x140000200: del s.live[s.reg('R8')]; s.ret(1)
-        elif a==0x1406A4450: s.sounds.append(s.reg('RDX')&0xffffffff); s.ret()
-        elif a in (0x140703980,0x140703D60):                                       # draw a text
+        elif a==0x1406B79E0: s.sounds.append(s.reg('RDX')&0xffffffff); s.ret()
+        elif a in (0x140716070,0x140716570):                                       # draw a text
             t=bytes(u.mem_read(s.arg(5),s.arg(6))).decode()
-            s.log.append(('text',s.reg('RCX'),s.reg('RDX'),s.reg('R8')&0xffffffff,f32(s.xmm(3)),f32(s.arg(4)),t,s.arg(7)&0xffffffff if a==0x140703D60 else None)); s.ret()
-        elif a==0x1407F4C70:                                                       # draw a window
+            s.log.append(('text',s.reg('RCX'),s.reg('RDX'),s.reg('R8')&0xffffffff,f32(s.xmm(3)),f32(s.arg(4)),t,s.arg(7)&0xffffffff if a==0x140716570 else None)); s.ret()
+        elif a==0x1407FAAE0:                                                       # draw a window
             p,c=s.reg('RCX'),s.reg('RDX'); e=[]
             for i in range(c):
                 x=bytearray(u.mem_read(p+0x78*i,0x78)); cap,q,l=struct.unpack('<3Q',x[:24]); x[8:16]=bytes(8); x[0x5B]=x[0x61]=0; x=re.sub(rb'.[\xf8-\xff]\x07P',b'????',bytes(x),flags=re.S)   # the game copies unused stack bytes along
@@ -73,11 +73,11 @@ class G:
     def notes(s): return bytes(s.u.mem_read(NOTES,6))
     def input(s,press=0,rep=None):                                                 # a frame of the open menu; the buttons the game goes on with
         s.sounds=[]; s.reg('RDI',MENU); s.reg('R12',press); s.reg('R15',press if rep is None else rep); s.reg('RSP',STK+0x30000); s.reg('RBP',STK+0x40000); s.reg('RBX',5); s.reg('RSI',6); s.reg('R13',7); s.reg('R14',8)
-        s.stop={0x1406A7033,0x1406A7047}; s.at=None; s.u.emu_start(0x1406A702A,0,count=999)
+        s.stop={0x1406BA5C3,0x1406BA5D7}; s.at=None; s.u.emu_start(0x1406BA5BA,0,count=999)
         assert s.at and [s.reg(x) for x in('RBX','RSI','R13','R14','RSP','RDI')]==[5,6,7,8,STK+0x30000,MENU]
-        assert s.at==(0x1406A7047 if s.u.mem_read(MENU+0x5358,1)[0] else 0x1406A7033)
+        assert s.at==(0x1406BA5D7 if s.u.mem_read(MENU+0x5358,1)[0] else 0x1406BA5C3)
         return s.reg('R12'),s.reg('R15'),s.sounds
-    def draw(s,page=6): return s.run(0x1406B6420,RCX=MENU,RDX=OUT,R8=OUT+0x4000,R9=page)
+    def draw(s,page=6): return s.run(0x1406C99D0,RCX=MENU,RDX=OUT,R8=OUT+0x4000,R9=page)
 cases=0
 def eq(a,b):
     global cases
@@ -122,15 +122,15 @@ g=G(); g.u.mem_write(NOTES,b'\1'); g.cmp=True; w=g.draw()[-1]; o=own[-1]; eq(w[:
 # the game's own three-row window, from its help text function
 k=G(False); k.cmp=True; k.u.mem_write(OUT+0x8000,b'a')
 def lines(u,a,n,_):                                                                 # stands in for the line wrapping
-    u.mem_write(k.reg('RBP')-0x28,struct.pack('<3Q',0,OUT+0x9000,3)); k.reg('RIP',0x140693807)
+    u.mem_write(k.reg('RBP')-0x28,struct.pack('<3Q',0,OUT+0x9000,3)); k.reg('RIP',0x1406A6A07)
 for i in range(3): k.u.mem_write(OUT+0x9000+24*i,struct.pack('<3Q',0,OUT+0x8000,1))
-k.u.hook_add(UC_HOOK_CODE,lines,begin=0x1406937BC,end=0x1406937BC)
-r=k.run(0x140693700,RCX=OUT,RDX=OUT+0x4000,R8=0x5A,R9=OUT+0x8000)
+k.u.hook_add(UC_HOOK_CODE,lines,begin=0x1406A69BC,end=0x1406A69BC)
+r=k.run(0x1406A6900,RCX=OUT,RDX=OUT+0x4000,R8=0x5A,R9=OUT+0x8000)
 eq([x[5] for x in r[:3]],[368.0,388.0,408.0]); eq(w,r[-1])
 # changes from outside close it, and it never shows on other screens
 for f,v in ((0x51BA,1),(0x51BA,3),(0x5358,1)):
     g=G(); g.u.mem_write(NOTES,b'\1'); (g.w if f==0x51BA else g.b)(f,v)
-    g.reg('RCX',MENU); g.reg('R9',6); g.reg('RSP',STK+0x30000); g.stop={0x1406B6425}; g.u.emu_start(0x1406B6420,0,count=99); eq(g.at,0x1406B6425); eq(g.notes()[0],0)
+    g.reg('RCX',MENU); g.reg('R9',6); g.reg('RSP',STK+0x30000); g.stop={0x1406C99D5}; g.u.emu_start(0x1406C99D0,0,count=99); eq(g.at,0x1406C99D5); eq(g.notes()[0],0)
 g=G(); g.u.mem_write(NOTES,b'\1'); g.b(0x5384,3); eq(g.input(CIR),(CIR,CIR,[])); eq(g.notes()[0],0)
 g=G(); g.b(0x5384,7); eq(g.draw(7),G(False).draw(7)); eq(g.notes()[5],0)
 g=G(); g.u.mem_write(NOTES,b'\1\0\0\0\1\1'); g.b(0x5384,3); g2=G(False); g2.b(0x5384,3); eq(g.draw(6),g2.draw(6))   # a shop asks for the same box

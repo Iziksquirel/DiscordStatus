@@ -27,7 +27,7 @@ If the status doesn't show, check that sharing your activity is allowed in Disco
 - Automates nothing. The only thing it changes in the game is the Status screen's box at the bottom, for the options. That is a code cave with three jumps ([`status_page.asm`](dev/status_page.asm)), put in only when the game's code is exactly that of client 0.1.825a. In other versions the options are in the plugin's settings only. While the Custom HUD plugin draws the game's menus, the options and their hint are drawn in its look.
 - Talks only to the Discord app on the same PC, through its local pipe (`discord-ipc-0` to `-9`). Discord then shows the status to the people who can see your activity.
 - Finds the game's field and town scenes with two root watches. The signatures come from [AreaMap](https://github.com/dotChaosGate/AreaMap) (MPL-2.0).
-- [`AreaWords.cs`](DiscordStatus/AreaWords.cs) lists the game's area words by number. Made for client 0.1.825a.
+- [`AreaWords.cs`](DiscordStatus/AreaWords.cs) lists the game's area words by number. Made for client 0.1.825a as updated on December 31, 2026.
 
 ## Build
 

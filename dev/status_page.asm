@@ -159,7 +159,7 @@ hint:   mov rax, [notes]
         push r14
         jmp [hint_back]
 
-; Draws the three lines and a window behind them, the way the game draws its own help texts (0x140693700).
+; Draws the three lines and a window behind them, the way the game draws its own help texts (0x1406A6900).
 V       equ 0x40                        ; the window's parts and look
 I       equ 0xC0                        ; walks over the parts
 O       equ 0xF0                        ; the finished parts

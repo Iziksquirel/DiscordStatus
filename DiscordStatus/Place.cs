@@ -17,7 +17,7 @@ public sealed record Place(PlaceKind Kind, int Server, string AreaName, string P
 
     // Offsets for client 0.1.825a. The player's state H is the town object itself, or sits at +0x80 in the field object.
     private const int H_InField = 0x80, H_Valid = 0x190, H_Level = 0x1CC, H_Class = 0x51CA, H_Name = 0x2770;
-    private const int S_Words = 0x355C, S_Server = 0x4FD8, S_InDungeon = 0x6E39, T_Town = 0x7C80;
+    private const int S_Words = 0x355C, S_Server = 0x4FD8, S_InDungeon = 0x6E39, T_Town = 0x7D08;
 
     /// <summary>Field or dungeon: s is the game's field scene.</summary>
     public static Place? FromField(ReadMemory mem, nint s)

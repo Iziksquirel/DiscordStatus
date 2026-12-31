@@ -5,10 +5,10 @@ here=dirname(abspath(__file__)); out='/tmp/status_page.bin'
 subprocess.check_call(['nasm','-f','bin',join(here,'status_page.asm'),'-o',out])
 b=open(out,'rb').read(); d=open(sys.argv[1],'rb').read()
 rd=lambda a,n:d[a-0x140001000+0x400:][:n]                     # all addresses are in the code section, client 0.1.825a
-TEXT=0x140703D60
-sites=[('pressed',0x1406A5B5E,8),('input',0x1406A702A,29),('confirm',0x1406A75CB,20),('sound',0x1406A4450,77),('panel',0x1406B6420,57),('details',0x1406B66F2,81),
-       ('hint',0x140692B00,192),('rows',0x140692BA0,320),('window',0x140692CE2,158),('help',0x1406937FE+9,60),('symbol',0x140703980,53),('text',TEXT,182),
-       ('alloc',0x140C0EBC0,16),('row',0x1407EC800,48),('finish',0x14074EE70,48),('screen',0x1406127F0,48),('draw',0x1407F4C70,48)]
+TEXT=0x140716570
+sites=[('pressed',0x1406B90EE,8),('input',0x1406BA5BA,29),('confirm',0x1406BAB5B,20),('sound',0x1406B79E0,77),('panel',0x1406C99D0,57),('details',0x1406C9CA2,81),
+       ('hint',0x1406A5D00,192),('rows',0x1406A5DA0,320),('window',0x1406A5EE2,158),('help',0x1406A69FE+9,60),('symbol',0x140716070,53),('text',TEXT,182),
+       ('alloc',0x140C30D30,16),('row',0x1407DE920,48),('finish',0x140761680,48),('screen',0x14062C350,48),('draw',0x1407FAAE0,48)]
 hx=lambda x:', '.join(f'0x{c:02X}' for c in x)
 rows=lambda x,p,n=24:(',\n'+p).join(hx(x[i:i+n]) for i in range(0,len(x),n))
 s='''namespace DiscordStatus;

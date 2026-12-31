@@ -12,20 +12,20 @@ namespace DiscordStatus;
 internal sealed unsafe class StatusPage : IDisposable
 {
     private const string TextSignature = "55 56 57 53 48 81 EC D8 00 00 00 48 8D AC 24 80 00 00 00 0F 29 75 40 48 C7 45 38 FE FF FF FF 0F 28 F3 44 89 C3 48 89 D6 48 89 CF 41 B8 00 20 00 00";
-    private const long Text = 0x140703D60;           // where that is in 0.1.825a; the other addresses below are too
+    private const long Text = 0x140716570;           // where that is in 0.1.825a; the other addresses below are too
     // The game's table of menu pages. For a page that Custom HUD draws, it points the row to the end of the function instead.
-    private const long MenuTable = 0x143573768, End = 0x1406BF800;
+    private const long MenuTable = 0x143954ED8, End = 0x1406D3210;
     private const string NotesKey = "ChaosGate.DiscordStatus.Page";
 
     // The table at the end of the blocks: 0 = the notes, else a game address
     private static readonly long[] Table =
     [
-        0, 0x1406A4450, 0x1406A7031, 0x1406B6425, 0x140692B05, 0x140703980, 0x140703D60,
-        0x140C0EBC0, 0x1407EC800, 0x14074EE70, 0x1406127F0, 0x1407F4C70, 0x141522958, 0x141522960,
+        0, 0x1406B79E0, 0x1406BA5C1, 0x1406C99D5, 0x1406A5D05, 0x140716070, 0x140716570,
+        0x140C30D30, 0x1407DE920, 0x140761680, 0x14062C350, 0x1407FAAE0, 0x141545990, 0x141545998,
     ];
 
     // Which block goes where, in the order they are put in. The hint is last, so it shows only once all is ready.
-    private static readonly (int Block, long At)[] Places = [(1, 0x1406B6420), (0, 0x1406A702A), (2, 0x140692B00)];
+    private static readonly (int Block, long At)[] Places = [(1, 0x1406C99D0), (0, 0x1406BA5BA), (2, 0x1406A5D00)];
 
     private readonly List<CodePatch> _patches = new();
     private const int Like = 8, Drawn = 12, Scale = 16, Wide = 20, Alpha = 24;

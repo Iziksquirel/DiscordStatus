@@ -28,7 +28,7 @@ public sealed class Plugin : IChaosPlugin
 {
     // Scene updates whose second argument is the scene object (found by AreaMap, github.com/dotChaosGate/AreaMap, MPL-2.0).
     private const string FieldSignature = "55 41 57 41 56 56 57 53 48 81 EC E8 00 00 00 48 8D AC 24 80 00 00 00 48 C7 45 60 FE FF FF FF 48 89 D7 48 FF 82 50 B5 00 00";
-    private const string TownSignature = "55 41 57 41 56 56 57 53 48 81 EC E8 00 00 00 48 8D AC 24 80 00 00 00 48 C7 45 60 FE FF FF FF 48 89 D7 48 89 CE 48 FF 82 20 70 00 00";
+    private const string TownSignature = "55 41 57 41 56 56 57 53 48 81 EC E8 00 00 00 48 8D AC 24 80 00 00 00 48 C7 45 60 FE FF FF FF 48 89 D7 48 89 CE 48 FF 82 A8 70 00 00";
     // The Discord app everyone uses unless they enter their own. An Application ID is public, not a secret.
     private const string BuiltInAppId = "1586410992990953495";
     // A loading screen has no scene; after this many seconds the player is taken to have left the world.
